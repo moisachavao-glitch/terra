@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mar com Terra — HTML / CSS / JS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="scene">
+    <div class="sky">
+      <div class="sun"></div>
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+    </div>
+
+    <div class="sea">
+      <!-- Ondas em camadas usando SVG para formas suaves -->
+      <svg class="wave wave-back" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,160 C360,220 720,100 1440,160 L1440,320 L0,320 Z"></path>
+      </svg>
+
+      <svg class="wave wave-mid" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,200 C360,120 720,260 1440,200 L1440,320 L0,320 Z"></path>
+      </svg>
+
+      <svg class="wave wave-front" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,220 C240,180 480,260 720,220 C960,180 1200,260 1440,220 L1440,320 L0,320 Z"></path>
+      </svg>
+
+      <div class="shore">
+        <div class="foam"></div>
+      </div>
+    </div>
+
+    <div class="land">
+      <div class="hill hill-left"></div>
+      <div class="hill hill-right"></div>
+      <div class="palm palm-1"></div>
+      <div class="palm palm-2"></div>
+    </div>
+
+    <footer class="controls">
+      <label>
+        Velocidade das ondas
+        <input id="speed" type="range" min="0.2" max="2.5" step="0.1" value="1" />
+      </label>
+      <button id="windBtn">Soprar vento</button>
+    </footer>
+  </main>
+
+  <script src="script.js">
+    // Controle simples das velocidades das ondas e "sopro de vento" que acelera temporariamente.
+const speedControl = document.getElementById('speed');
+const windBtn = document.getElementById('windBtn');
+const waves = {
+  back: document.querySelector('.wave-back'),
+  mid: document.querySelector('.wave-mid'),
+  front: document.querySelector('.wave-front'),
+};
+let baseSpeeds = { back: 18, mid: 12, front: 8 }; // segundos (durations do CSS)
+let currentMultiplier = 1;
+
+// aplica velocidades multiplicadas atualizando propriedade animation-duration
+function applySpeeds(mult) {
+  waves.back.style.animationDuration = `${baseSpeeds.back / mult}s`;
+  waves.mid.style.animationDuration = `${baseSpeeds.mid / mult}s`;
+  waves.front.style.animationDuration = `${baseSpeeds.front / mult}s`;
+}
+
+// inicial
+applySpeeds(1);
+
+// control de slider: a ideia é que velocidades maiores (mais rápido) aumentem o multiplicador
+speedControl.addEventListener('input', (e) => {
+  // slider entre 0.2 e 2.5 — usamos isso como multiplicador direto
+  const val = parseFloat(e.target.value);
+  currentMultiplier = val;
+  applySpeeds(currentMultiplier);
+});
+
+// botão de "vento": efeito temporário que aumenta a velocidade e balança palmeiras
+windBtn.addEventListener('click', () => {
+  // aplica vento
+  applySpeeds(currentMultiplier * 2.6);
+  document.querySelectorAll('.palm').forEach(p => {
+    p.style.transition = 'transform 0.4s ease';
+    p.style.transform += ' rotate(16deg) translateY(-2px) scale(1.02)';
+  });
+
+  windBtn.disabled = true;
+  windBtn.textContent = 'Soprando...';
+
+  setTimeout(() => {
+    // volta ao normal
+    applySpeeds(currentMultiplier);
+    document.querySelectorAll('.palm').forEach(p => {
+      p.style.transform = p.classList.contains('palm-1') ? 'rotate(-6deg) scale(1.02)' : 'rotate(4deg) scale(0.95)';
+    });
+    windBtn.disabled = false;
+    windBtn.textContent = 'Soprar vento';
+  }, 2600);
+});
+
+/* Toque: se o usuário tocar/clicar na praia, cria uma leve onda (small ripple) */
+document.querySelector('.sea').addEventListener('click', (ev) => {
+  const foam = document.createElement('div');
+  foam.style.position = 'absolute';
+  foam.style.left = `${ev.clientX}px`;
+  foam.style.bottom = '18%';
+  foam.style.width = '16px';
+  foam.style.height = '16px';
+  foam.style.borderRadius = '50%';
+  foam.style.background = 'rgba(255,255,255,0.9)';
+  foam.style.pointerEvents = 'none';
+  foam.style.transform = 'translate(-50%,0) scale(0.6)';
+  foam.style.opacity = '0.95';
+  foam.style.transition = 'transform 700ms cubic-bezier(.2,.8,.2,1), opacity 700ms';
+
+  document.body.appendChild(foam);
+  requestAnimationFrame(() => {
+    foam.style.transform = 'translate(-50%,-40px) scale(2.6)';
+    foam.style.opacity = '0';
+  });
+  setTimeout(() => foam.remove(), 800);
+});
+
+  </script>
+</body>
+</html>

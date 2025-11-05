@@ -1,0 +1,248 @@
+/* Reset simples */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+.scene {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(#87c8ff 0%, #9edcff 40%); /* cielo claro */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* ===== SKY ===== */
+.sky {
+  position: absolute;
+  inset: 0 0 40%;
+  pointer-events: none;
+}
+
+/* sol */
+.sun {
+  position: absolute;
+  right: 8%;
+  top: 10%;
+  width: 96px;
+  height: 96px;
+  background: radial-gradient(circle at 30% 30%, #fff9d6 0%, #ffd54d 40%, #ffb300 70%);
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 18px rgba(255,160,0,0.25));
+  transform: translateZ(0);
+}
+
+/* nuvens */
+.cloud {
+  position: absolute;
+  background: linear-gradient(#ffffff, #f6f6f6);
+  border-radius: 50px;
+  opacity: .95;
+  filter: blur(.2px);
+}
+.cloud:before, .cloud:after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: inherit;
+}
+.cloud-1 {
+  width: 220px; height: 60px;
+  left: 6%;
+  top: 12%;
+  animation: cloudMove 35s linear infinite;
+}
+.cloud-1:before { width: 80px; height: 80px; left: -40px; top: -18px; }
+.cloud-1:after { width: 120px; height: 70px; left: 40px; top: -30px; }
+
+.cloud-2 {
+  width: 160px; height: 48px;
+  left: 35%;
+  top: 5%;
+  opacity: .9;
+  transform: scale(.85);
+  animation: cloudMove 42s linear infinite reverse;
+}
+.cloud-2:before { width: 60px; height: 60px; left: -30px; top: -15px; }
+.cloud-2:after { width: 90px; height: 54px; left: 30px; top: -24px; }
+
+@keyframes cloudMove {
+  0% { transform: translateX(-10%); }
+  50% { transform: translateX(8%); }
+  100% { transform: translateX(-10%); }
+}
+
+/* ===== SEA ===== */
+.sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 25%;
+  height: 50%;
+  overflow: visible;
+  display: block;
+  pointer-events: auto;
+  background: linear-gradient(180deg, rgba(20,130,210,0.95) 0%, rgba(10,80,150,0.95) 100%);
+}
+
+/* Waves (SVG paths) */
+.wave {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  height: 120%;
+  bottom: -6%;
+  transform: translate3d(0,0,0);
+  opacity: .9;
+  will-change: transform;
+}
+.wave path { fill: rgba(255,255,255,0.06); }
+
+/* Camadas com movimentos diferentes para parallax */
+.wave-back { bottom: 10%; opacity: .25; filter: blur(6px); }
+.wave-mid  { bottom: 6%; opacity: .45; filter: blur(3px); }
+.wave-front{ bottom: 0%; opacity: .85; }
+
+/* animações por padrão (velocidade será controlada em JS) */
+.wave-back { animation: slide-left 18s linear infinite; }
+.wave-mid  { animation: slide-right 12s linear infinite; }
+.wave-front{ animation: slide-left 8s linear infinite; }
+
+@keyframes slide-left {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-18%) translateY(-4px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+@keyframes slide-right {
+  0% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(18%) translateY(-6px); }
+  100% { transform: translateX(0) translateY(0); }
+}
+
+/* Shore / beira da praia */
+.shore {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2%;
+  height: 18%;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.foam {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 60%);
+  mask-image: radial-gradient(circle at 50% 10%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 100%);
+  opacity: .9;
+  animation: foamRise 3s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes foamRise {
+  0% { transform: translateY(4px) scaleX(1); opacity: .85; }
+  50% { transform: translateY(-2px) scaleX(1.02); opacity: 1; }
+  100% { transform: translateY(4px) scaleX(1); opacity: .85; }
+}
+
+/* ===== LAND ===== */
+.land {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* Colinas */
+.hill {
+  width: 55%;
+  height: 120%;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #4da152 0%, #2f7a39 100%);
+  transform-origin: bottom;
+  pointer-events: none;
+  box-shadow: inset -20px -20px 60px rgba(0,0,0,0.15);
+}
+.hill-left { margin-left: -10%; transform: translateX(-6%) scale(1.05); z-index: 3; }
+.hill-right { width: 40%; margin-right: -6%; transform: translateX(6%); z-index: 2; }
+
+/* palmeiras (simples, estilizadas) */
+.palm {
+  position: absolute;
+  bottom: 14%;
+  width: 18px;
+  height: 60px;
+  background: linear-gradient(#5a3d18, #3a2712);
+  border-radius: 10px;
+  transform-origin: bottom center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+.palm:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 60px;
+  height: 28px;
+  margin-left: -30px;
+  background: radial-gradient(circle at 20% 50%, #8ee07a, #2da24a);
+  border-radius: 30px;
+  transform: rotate(-20deg);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+.palm:after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  top: -14px;
+  width: 60px;
+  height: 28px;
+  margin-left: -30px;
+  background: radial-gradient(circle at 80% 50%, #8ee07a, #2da24a);
+  border-radius: 30px;
+  transform: rotate(20deg);
+  opacity: .95;
+}
+.palm-1 { left: 8%; transform: rotate(-6deg) scale(1.02); z-index: 5; }
+.palm-2 { right: 12%; transform: rotate(4deg) scale(.95); z-index: 4; }
+
+/* ===== CONTROLS (UI simples) ===== */
+.controls {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  pointer-events: auto;
+}
+.controls input[type="range"] { width: 160px; margin-left: 10px; }
+.controls button {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+
+/* Responsividade */
+@media (max-width:600px) {
+  .sun { width: 64px; height: 64px; right: 4%; top: 6%; }
+  .cloud-1 { width: 140px; height: 44px; top: 18%; left: 6%; }
+  .cloud-2 { width: 110px; height: 36px; left: 40%; top: 3%; }
+  .controls input[type="range"] { width: 120px; }
+}
